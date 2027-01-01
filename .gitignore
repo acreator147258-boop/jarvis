@@ -1,0 +1,29 @@
+# Secrets and local config
+options/openrouter_key.txt
+*.key
+.env
+.env.*
+*secret*
+*token*
+!models/**/tokens.txt
+
+# Python
+venv/
+.venv/
+__pycache__/
+*.pyc
+
+# Build output
+build/
+dist/
+*.exe
+
+# Models, caches, runtime data
+model/
+models/
+dl/
+temp/
+tts_cache/
+options_backups/
+panel/browser-profile/
+*.log

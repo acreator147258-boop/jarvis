@@ -1,0 +1,15 @@
+{
+    "asr_engine": "gigaam",
+    "asr_threads": 6,
+    "end_silence_sec": 1.3,
+    "max_phrase_sec": 20,
+    "pre_roll_sec": 3.0,
+    "follow_up_sec": 7,
+    "max_gain": 12.0,
+    "target_rms": 2200,
+    "min_speech_rms": 45,
+    "speech_over_floor": 3.0,
+    "wake_fuzzy": 0.72,
+    "wake_confirm_fuzzy": 0.6,
+    "set_mic_volume": true
+}

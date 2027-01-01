@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JARVIS • ПАНЕЛЬ УПРАВЛЕНИЯ</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='28' fill='%23120505' stroke='%23e8b44a' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='9' fill='%2378e6ff'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#05070b; --gold:#e8b44a; --gold2:#ffd77d; --red:#e0261c; --red2:#ff4a3a; --red-dim:rgba(224,38,28,.28);
+  --cyan:#7be8ff; --ok:#3ddc84; --txt:#f3ece0; --mut:#a89c86; --line:rgba(232,180,74,.38);
+  --panel:linear-gradient(160deg,rgba(26,12,12,.78),rgba(8,10,16,.82));
+  --font:Bahnschrift,'Segoe UI Semibold','Segoe UI',Arial,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:var(--font);color:var(--txt);background:var(--bg);overflow:hidden;font-size:15px;letter-spacing:.02em}
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+   radial-gradient(900px 600px at 22% 62%,rgba(224,38,28,.20),transparent 60%),
+   radial-gradient(800px 500px at 85% 12%,rgba(232,180,74,.12),transparent 60%),
+   radial-gradient(700px 500px at 80% 95%,rgba(224,38,28,.12),transparent 60%),
+   linear-gradient(rgba(232,180,74,.035) 1px,transparent 1px) 0 0/44px 44px,
+   linear-gradient(90deg,rgba(232,180,74,.035) 1px,transparent 1px) 0 0/44px 44px;}
+body::after{content:"";position:fixed;inset:0;z-index:50;pointer-events:none;opacity:.5;
+  background:repeating-linear-gradient(0deg,rgba(0,0,0,0) 0,rgba(0,0,0,0) 2px,rgba(0,0,0,.20) 3px,rgba(0,0,0,0) 4px);
+  animation:scan 9s linear infinite}
+@keyframes scan{from{background-position:0 0}to{background-position:0 160px}}
+#sparks{position:fixed;inset:0;z-index:0;pointer-events:none;width:100%;height:100%}
+.app{position:relative;z-index:2;height:100vh;display:grid;grid-template-rows:62px 1fr 30px}
+
+/* glass panel with gold corner brackets */
+.panel{position:relative;background:var(--panel);border:1px solid rgba(232,180,74,.22);border-radius:8px;backdrop-filter:blur(3px);
+  box-shadow:0 0 0 1px rgba(0,0,0,.5) inset,0 8px 30px rgba(0,0,0,.45),0 0 22px rgba(224,38,28,.08)}
+.panel::before{content:"";position:absolute;inset:-1px;border-radius:8px;pointer-events:none;
+  --c:var(--gold);
+  background:
+   linear-gradient(var(--c),var(--c)) 0 0/18px 2px no-repeat,linear-gradient(var(--c),var(--c)) 0 0/2px 18px no-repeat,
+   linear-gradient(var(--c),var(--c)) 100% 0/18px 2px no-repeat,linear-gradient(var(--c),var(--c)) 100% 0/2px 18px no-repeat,
+   linear-gradient(var(--c),var(--c)) 0 100%/18px 2px no-repeat,linear-gradient(var(--c),var(--c)) 0 100%/2px 18px no-repeat,
+   linear-gradient(var(--c),var(--c)) 100% 100%/18px 2px no-repeat,linear-gradient(var(--c),var(--c)) 100% 100%/2px 18px no-repeat;
+  filter:drop-shadow(0 0 4px rgba(232,180,74,.7))}
+.panel>h3,.ph{display:flex;align-items:center;gap:10px;font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold2);
+  padding:12px 16px;border-bottom:1px solid rgba(232,180,74,.16)}
+.ph svg{width:18px;height:18px;stroke:var(--gold);fill:none;stroke-width:1.8}
+.pb{padding:14px 16px}
+
+/* header */
+header{display:flex;align-items:center;gap:18px;padding:0 20px;border-bottom:1px solid var(--line);
+  background:linear-gradient(180deg,rgba(30,10,10,.92),rgba(8,9,14,.92));box-shadow:0 4px 30px rgba(0,0,0,.6);position:relative}
+header::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:linear-gradient(90deg,transparent,var(--gold),var(--red2),var(--gold),transparent);opacity:.8}
+.logo{width:42px;height:42px;flex:none;filter:drop-shadow(0 0 8px rgba(255,74,58,.7))}
+.title{font-size:21px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--gold2);text-shadow:0 0 14px rgba(232,180,74,.45)}
+.title b{color:var(--red2);margin:0 6px}
+.spacer{flex:1}
+.pill{display:flex;align-items:center;gap:8px;padding:6px 14px;border:1px solid var(--line);border-radius:20px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--mut);background:rgba(0,0,0,.35)}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px var(--ok);animation:pulse 2s infinite}
+.dot.off{background:var(--red2);box-shadow:0 0 10px var(--red2)}
+@keyframes pulse{50%{opacity:.45}}
+.ws{padding-left:16px;border-left:1px solid var(--line);line-height:1.2}
+.ws b{display:block;font-size:12px;letter-spacing:.18em;color:var(--txt)}
+.ws span{font-size:10px;letter-spacing:.2em;color:var(--mut)}.ws i{color:var(--red2);font-style:normal}
+.clock{text-align:right;line-height:1.15;padding-left:16px;border-left:1px solid var(--line)}
+.clock b{display:block;font-size:19px;letter-spacing:.12em;color:var(--txt);font-variant-numeric:tabular-nums}
+.clock span{font-size:11px;letter-spacing:.18em;color:var(--gold)}
+
+/* shell */
+.shell{display:grid;grid-template-columns:206px 1fr;gap:14px;padding:14px;min-height:0}
+nav{display:flex;flex-direction:column;gap:4px;padding:12px 10px;min-height:0}
+nav a{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:6px;color:var(--mut);cursor:pointer;border:1px solid transparent;font-size:14px;letter-spacing:.06em;transition:.18s;user-select:none}
+nav a svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.7;flex:none}
+nav a:hover{color:var(--gold2);background:rgba(232,180,74,.07)}
+nav a.on{color:#fff;border-color:var(--red2);background:linear-gradient(90deg,rgba(224,38,28,.35),rgba(224,38,28,.06));box-shadow:0 0 16px rgba(224,38,28,.35) inset,0 0 14px rgba(224,38,28,.25)}
+nav a.on svg{stroke:var(--gold2)}
+.navfoot{margin-top:auto;padding:12px;border:1px solid var(--line);border-radius:8px;background:rgba(0,0,0,.35);display:flex;gap:12px;align-items:center}
+.navfoot svg{width:44px;height:44px;flex:none}
+.navfoot b{display:block;font-size:12px;letter-spacing:.14em;color:var(--txt)}
+.navfoot span{font-size:11px;letter-spacing:.14em;color:var(--mut);display:flex;align-items:center;gap:6px}
+main{position:relative;min-width:0;min-height:0;overflow:hidden}
+.page{display:none;height:100%;overflow:auto;padding-right:4px;animation:fade .35s}
+.page.on{display:flex;flex-direction:column}.page>*{flex:none}.page>.home{flex:1 1 auto}.page>.fill{flex:1 0 auto}.hero{margin-bottom:14px}.stack>.panel:last-child{flex:1}.fillcol{display:flex;flex-direction:column}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.page::-webkit-scrollbar,.scr::-webkit-scrollbar,textarea::-webkit-scrollbar{width:8px;height:8px}
+.page::-webkit-scrollbar-thumb,.scr::-webkit-scrollbar-thumb,textarea::-webkit-scrollbar-thumb{background:rgba(232,180,74,.35);border-radius:4px}
+footer{display:flex;align-items:center;gap:26px;padding:0 22px;border-top:1px solid var(--line);font-size:11px;letter-spacing:.18em;color:var(--mut);background:rgba(5,6,10,.9);text-transform:uppercase}
+footer .dot{width:7px;height:7px;display:inline-block;margin-left:6px}
+footer .r{margin-left:auto;color:var(--gold)}
+
+/* page hero */
+.hero{display:flex;align-items:center;justify-content:space-between;overflow:hidden;min-height:112px;margin-bottom:14px}
+.hero .t{padding:18px 22px;z-index:1}
+.hero h1{font-size:25px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold2);text-shadow:0 0 16px rgba(232,180,74,.4)}
+.hero p{color:var(--mut);margin-top:6px;max-width:560px;line-height:1.45;font-size:14px}
+.hero .art{align-self:stretch;width:300px;flex:none;background:url(/static/helmet.jpg) 50% 28%/auto 190% no-repeat;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 45%);mask-image:linear-gradient(90deg,transparent,#000 45%);opacity:.95}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid2.wide{grid-template-columns:1.15fr 1fr}
+.stack{display:flex;flex-direction:column;gap:14px;min-width:0}
+
+/* controls */
+label.f{display:block;margin-bottom:14px}
+label.f>span,.lab{display:block;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);margin-bottom:6px}
+input[type=text],input[type=number],select,textarea{width:100%;background:rgba(0,0,0,.45);border:1px solid rgba(232,180,74,.3);border-radius:5px;color:var(--txt);
+  padding:9px 11px;font:inherit;font-size:14px;letter-spacing:.02em;outline:none;transition:.15s}
+select option{background:#150a0a}
+input:focus,select:focus,textarea:focus{border-color:var(--gold2);box-shadow:0 0 0 2px rgba(232,180,74,.18),0 0 14px rgba(232,180,74,.2)}
+textarea{resize:vertical;min-height:90px;line-height:1.45;font-family:Consolas,'Cascadia Mono',monospace;font-size:13px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:9px 18px;border-radius:5px;cursor:pointer;font:inherit;font-size:12px;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--gold2);background:linear-gradient(180deg,rgba(232,180,74,.14),rgba(232,180,74,.04));border:1px solid var(--gold);transition:.15s;user-select:none}
+.btn:hover{background:rgba(232,180,74,.25);box-shadow:0 0 16px rgba(232,180,74,.35)}
+.btn.red{color:#fff;border-color:var(--red2);background:linear-gradient(180deg,rgba(224,38,28,.55),rgba(140,16,12,.5));box-shadow:0 0 14px rgba(224,38,28,.35)}
+.btn.red:hover{box-shadow:0 0 22px rgba(255,74,58,.6)}
+.btn.sm{padding:5px 10px;font-size:11px}
+.btn.ghost{border-color:rgba(232,180,74,.3);color:var(--mut)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.hint{font-size:12px;color:var(--mut);line-height:1.5}
+.sw{position:relative;width:52px;height:26px;flex:none;border-radius:14px;background:#2a1010;border:1px solid rgba(224,38,28,.7);cursor:pointer;transition:.2s;box-shadow:inset 0 0 8px rgba(0,0,0,.7)}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#7a5c5c;transition:.2s}
+.sw.on{background:linear-gradient(90deg,#8d1710,#e0261c);box-shadow:0 0 14px rgba(224,38,28,.55)}
+.sw.on::after{left:28px;background:radial-gradient(circle at 35% 30%,#fff2b8,var(--gold) 70%);box-shadow:0 0 10px rgba(255,215,125,.9)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:22px;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:5px;border-radius:3px;background:linear-gradient(90deg,var(--gold) var(--p,50%),#2b1d16 var(--p,50%));box-shadow:0 0 8px rgba(232,180,74,.25)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;margin-top:-8px;border-radius:50%;background:radial-gradient(circle,#150a0a 35%,var(--gold2) 40%);border:2px solid var(--gold);box-shadow:0 0 12px rgba(255,215,125,.8)}
+.ticks{display:flex;justify-content:space-between;font-size:11px;color:var(--mut);letter-spacing:.1em;margin-top:-2px}
+.chip{display:inline-block;padding:2px 9px;border:1px solid rgba(232,180,74,.3);border-radius:12px;font-size:12px;color:var(--gold2);margin:2px 4px 2px 0;background:rgba(232,180,74,.06)}
+.chip.red{border-color:rgba(224,38,28,.6);color:#ff9d93;background:rgba(224,38,28,.1)}
+.wave{display:flex;align-items:center;gap:3px;height:34px}
+.wave i{display:block;width:3px;border-radius:2px;background:linear-gradient(var(--gold2),var(--red2));height:6px;animation:wv 1.2s ease-in-out infinite;box-shadow:0 0 6px rgba(255,74,58,.6)}
+@keyframes wv{0%,100%{height:5px}50%{height:var(--h,24px)}}
+.wave.still i{animation:none}
+
+/* HOME */
+.home{display:grid;grid-template-columns:minmax(380px,1.12fr) minmax(400px,1fr);gap:14px;height:100%;min-height:0}
+.stage{position:relative;min-height:0;overflow:hidden;display:flex;justify-content:flex-end;align-items:stretch}
+.stage .suitwrap{position:absolute;right:3%;bottom:0;width:60%;height:100%}
+.stage .suit{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;
+  mix-blend-mode:screen;filter:saturate(1.15) contrast(1.08);animation:float 6s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-6px)}}
+.plat{position:absolute;left:47%;bottom:3.5%;width:96%;transform:translateX(-50%);aspect-ratio:3.1/1;pointer-events:none}
+.plat i{position:absolute;inset:0;border-radius:50%;border:2px solid var(--red2);box-shadow:0 0 18px var(--red2),0 0 24px rgba(224,38,28,.5) inset}
+.plat i:nth-child(2){inset:12% 10%;border-color:var(--gold);box-shadow:0 0 14px var(--gold);border-style:dashed;animation:spin 24s linear infinite}
+.plat i:nth-child(3){inset:26% 24%;border-color:var(--red2);animation:ring 3s ease-in-out infinite}
+.plat i:nth-child(4){inset:40% 38%;background:radial-gradient(circle,rgba(255,120,90,.9),transparent 70%);border:0;box-shadow:none;animation:ring 3s ease-in-out infinite reverse}
+@keyframes ring{50%{opacity:.35;transform:scale(.94)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.beam{position:absolute;left:47%;bottom:6%;width:44%;height:90%;transform:translateX(-50%);pointer-events:none;
+  background:linear-gradient(0deg,rgba(255,74,58,.22),transparent 70%);clip-path:polygon(15% 100%,85% 100%,100% 0,0 0);filter:blur(3px);opacity:.5;z-index:-1}
+.calls{position:absolute;left:14px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:space-around;padding:6% 0 12%;z-index:4;width:min(176px,34%)}
+.call{display:flex;align-items:center;gap:12px;padding:11px 12px;cursor:default;position:relative;
+  border:1px solid rgba(232,180,74,.45);background:linear-gradient(90deg,rgba(40,12,10,.85),rgba(14,10,12,.8));
+  clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);transition:.2s}
+.call.click{cursor:pointer}.call:hover{border-color:var(--gold2);box-shadow:0 0 18px rgba(232,180,74,.3)}
+.call svg{width:26px;height:26px;stroke:var(--red2);fill:none;stroke-width:1.7;flex:none;filter:drop-shadow(0 0 5px rgba(255,74,58,.8))}
+.call small{display:block;font-size:11px;letter-spacing:.1em;color:var(--mut)}
+.call b{display:block;font-size:15px;color:var(--gold2);letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:110px}
+#lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+#lines path{fill:none;stroke:#ff6a4a;stroke-width:1.8;filter:drop-shadow(0 0 5px #ff3b30);stroke-dasharray:6 5;animation:dash 1.6s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-22}}
+#lines circle{fill:#ffb199;filter:drop-shadow(0 0 7px #ff3b30);animation:pulse 1.8s infinite}
+.stagefoot{position:absolute;left:0;right:0;bottom:8px;text-align:center;font-size:11px;letter-spacing:.3em;color:var(--mut);z-index:3}
+.right{display:grid;grid-template-rows:auto auto 1fr auto;gap:12px;min-height:0}
+.core{display:flex;align-items:center;justify-content:space-between;padding:10px 26px 10px 26px;gap:10px;overflow:hidden}
+.core h2{font-size:42px;letter-spacing:.1em;color:var(--gold2);text-shadow:0 0 18px rgba(232,180,74,.45);line-height:1}
+.core .on{letter-spacing:.4em;font-size:15px;color:var(--ok);margin:8px 0 12px;display:flex;align-items:center;gap:10px;text-shadow:0 0 10px rgba(61,220,132,.6)}
+.core .on.off{color:var(--red2);text-shadow:0 0 10px rgba(255,74,58,.6)}
+.core .en{font-size:12px;letter-spacing:.2em;color:var(--mut)}.core .en b{display:block;font-size:22px;color:var(--txt);margin-top:2px}
+.reactor{width:150px;height:150px;flex:none;display:block}
+.reactor *{transform-box:fill-box;transform-origin:center}
+.r1{animation:spin 30s linear infinite}.r2{animation:spin 14s linear infinite reverse}.r3{animation:spin 50s linear infinite}
+.core-glow{animation:pulse 2.4s ease-in-out infinite}
+.cmdmini .item{display:flex;align-items:center;gap:12px;padding:8px 16px;border-bottom:1px solid rgba(232,180,74,.1)}
+.cmdmini .item:last-child{border:0}
+.cmdmini .item span{flex:0 0 38%;font-size:14px}
+.cmdmini .wave{flex:1;height:22px;opacity:.9;justify-content:flex-end}
+.chat{display:flex;flex-direction:column;min-height:0}
+.chat .body{flex:1;padding:12px 16px;display:flex;flex-direction:column;gap:10px;overflow:auto;min-height:92px}
+.msg{display:flex;gap:12px;align-items:flex-end}
+.msg .av{width:46px;height:46px;border-radius:50%;flex:none;border:2px solid var(--red2);box-shadow:0 0 14px rgba(224,38,28,.7);background:url(/static/helmet.jpg) 50% 36%/230% no-repeat}
+.bubble{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:14px 14px 14px 3px;padding:10px 14px;max-width:84%;line-height:1.4;position:relative;white-space:pre-wrap}
+.bubble time{display:block;text-align:right;font-size:11px;color:var(--mut);margin-top:4px}
+.msg.me{justify-content:flex-end}.msg.me .bubble{background:rgba(224,38,28,.18);border-color:rgba(255,74,58,.4);border-radius:14px 14px 3px 14px}
+.cmdbar{display:flex;gap:8px;padding:10px 14px;border-top:1px solid rgba(232,180,74,.16)}
+.cmdbar input{flex:1}
+.pb2{padding:6px 18px 12px}
+.slr{display:grid;grid-template-columns:130px 1fr;align-items:center;gap:12px;margin-top:8px}
+.slr label{font-size:12px;letter-spacing:.14em;color:var(--txt);text-transform:uppercase;display:flex;align-items:center;gap:8px}
+.slr label svg{width:20px;height:20px;stroke:var(--gold);fill:none;stroke-width:1.7}
+.slr .v{color:var(--gold2);font-size:17px;float:right}
+/* commands list */
+.cl{display:flex;flex-direction:column}
+.crow{display:grid;grid-template-columns:34px minmax(150px,1.1fr) 1.6fr auto auto;align-items:center;gap:14px;padding:10px 16px;border-bottom:1px solid rgba(232,180,74,.1)}
+.crow:hover{background:rgba(232,180,74,.04)}
+.crow .ic{width:30px;height:30px;border-radius:50%;border:1px solid var(--red2);display:grid;place-items:center;color:var(--red2);box-shadow:0 0 10px rgba(224,38,28,.4)}
+.crow .ic svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2}
+.crow .nm b{display:block;color:var(--txt);font-size:15px}.crow .nm small{color:var(--mut);font-size:11px;letter-spacing:.1em}
+.crow .tg{color:var(--mut);font-size:12px;word-break:break-all;font-family:Consolas,monospace}
+.crow .tg div{margin-top:3px;font-family:var(--font)}
+.crow .act{display:flex;gap:6px}
+.ib{width:30px;height:30px;border-radius:5px;border:1px solid rgba(232,180,74,.3);background:rgba(0,0,0,.3);color:var(--gold);cursor:pointer;display:grid;place-items:center;transition:.15s}
+.ib:hover{border-color:var(--gold2);box-shadow:0 0 10px rgba(232,180,74,.4)}.ib.del:hover{border-color:var(--red2);color:var(--red2)}
+.ib svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2}
+.sechd{padding:10px 16px;font-size:11px;letter-spacing:.24em;color:var(--red2);background:rgba(224,38,28,.07);text-transform:uppercase}
+dialog{background:linear-gradient(160deg,#1e0c0c,#0a0c12);color:var(--txt);border:1px solid var(--gold);border-radius:10px;padding:0;width:min(560px,92vw);box-shadow:0 0 60px rgba(224,38,28,.45);font-family:var(--font)}
+dialog::backdrop{background:rgba(0,0,0,.72);backdrop-filter:blur(3px)}
+dialog h3{border-bottom:1px solid var(--line)}
+dialog .pb{max-height:70vh;overflow:auto}
+/* log */
+.term{background:rgba(0,0,0,.55);border:1px solid rgba(232,180,74,.22);border-radius:6px;font-family:Consolas,'Cascadia Mono',monospace;font-size:13px;line-height:1.55;padding:10px 14px;overflow:auto;height:calc(100vh - 330px);min-height:240px;white-space:pre-wrap;word-break:break-word}
+.term div.t{color:#7d725e}.term .tm{color:#8a7d63;margin-right:10px}
+.term .TTS{color:var(--gold2)}.term .BRAIN{color:var(--cyan)}.term .ERR{color:var(--red2);font-weight:700}.term .HEARD{color:var(--ok)}.term .CMD{color:#ffb454}
+/* settings */
+.opts{display:grid;grid-template-columns:230px 1fr;gap:14px;min-height:0}
+.flist{display:flex;flex-direction:column;max-height:calc(100vh - 330px);overflow:auto}
+.flist a{padding:9px 14px;cursor:pointer;color:var(--mut);font-size:13px;border-left:2px solid transparent;font-family:Consolas,monospace}
+.flist a:hover{color:var(--gold2);background:rgba(232,180,74,.06)}.flist a.on{color:#fff;border-left-color:var(--red2);background:rgba(224,38,28,.18)}
+.flist .sechd{padding:8px 14px}
+.kv{display:grid;grid-template-columns:200px 1fr;gap:10px 14px;align-items:start;padding:4px 0}
+.kv .k{font-family:Consolas,monospace;font-size:13px;color:var(--gold2);padding-top:9px;word-break:break-all}
+.kv .k.us{color:var(--mut)}
+.code{background:rgba(0,0,0,.55);border:1px solid rgba(232,180,74,.22);border-radius:6px;font-family:Consolas,monospace;font-size:12px;padding:10px;max-height:300px;overflow:auto;white-space:pre;color:#d9cdb5}
+/* toasts */
+#toast{position:fixed;right:22px;bottom:46px;z-index:100;display:flex;flex-direction:column;gap:8px}
+.toast{padding:11px 18px;border:1px solid var(--gold);background:rgba(20,8,8,.95);color:var(--gold2);border-radius:6px;box-shadow:0 0 22px rgba(232,180,74,.35);animation:fade .25s;letter-spacing:.06em}
+.toast.err{border-color:var(--red2);color:#ffb0a8;box-shadow:0 0 22px rgba(255,74,58,.45)}
+.big-sw{display:flex;align-items:center;gap:22px;padding:22px}
+.big-sw .sw{width:84px;height:42px;border-radius:22px}.big-sw .sw::after{width:34px;height:34px;top:3px;left:3px}.big-sw .sw.on::after{left:45px}
+.big-sw h2{font-size:22px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold2)}
+.steps{counter-reset:s;list-style:none}.steps li{counter-increment:s;display:flex;gap:14px;padding:9px 0;line-height:1.45;color:#d9cdb5}
+.steps li::before{content:counter(s);flex:none;width:26px;height:26px;border-radius:50%;border:1px solid var(--red2);color:var(--red2);display:grid;place-items:center;font-size:13px;box-shadow:0 0 8px rgba(224,38,28,.5)}
+.pv{padding:18px}
+/* responsive */
+@media(max-width:1100px){
+  .shell{grid-template-columns:64px 1fr}nav a span,.navfoot div{display:none}nav a{justify-content:center}.navfoot{justify-content:center;padding:8px}
+  .home{grid-template-columns:1fr;height:auto}.stage{height:620px}.page{overflow:auto}
+  .grid2,.grid2.wide,.opts{grid-template-columns:1fr}.hero .art{width:160px}.ws{display:none}
+  .crow{grid-template-columns:34px 1fr auto}.crow .tg{display:none}
+}
+@media(max-height:760px){.core h2{font-size:32px}.reactor{width:120px;height:120px}.core .on{margin:4px 0 8px}}
+</style>
+</head>
+<body>
+<canvas id="sparks"></canvas>
+<svg width="0" height="0" style="position:absolute"><defs>
+ <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></symbol>
+ <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3M8 21h8"/></symbol>
+ <symbol id="i-wave" viewBox="0 0 24 24"><path d="M2 12h2M6 8v8M10 4v16M14 7v10M18 9v6M22 12h-1"/></symbol>
+ <symbol id="i-chip" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1"/><path d="M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3M10 10h4v4h-4z"/></symbol>
+ <symbol id="i-hello" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 10h8M8 13h5"/></symbol>
+ <symbol id="i-pwr" viewBox="0 0 24 24"><path d="M12 3v9"/><path d="M6.3 6.3a8 8 0 1011.4 0"/></symbol>
+ <symbol id="i-doc" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h7"/></symbol>
+ <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></symbol>
+ <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></symbol>
+ <symbol id="i-vol" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11"/></symbol>
+ <symbol id="i-speed" viewBox="0 0 24 24"><path d="M12 14l4-5"/><path d="M3.5 17a9 9 0 1117 0"/></symbol>
+ <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></symbol>
+ <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></symbol>
+ <symbol id="i-del" viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></symbol>
+ <symbol id="i-app" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/></symbol>
+ <symbol id="i-web" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></symbol>
+ <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+ <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="1"/><path d="M8 11V8a4 4 0 018 0v3"/></symbol>
+</defs></svg>
+
+<div class="app">
+ <header>
+  <svg class="logo" viewBox="0 0 64 64"><defs><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd77d"/><stop offset="1" stop-color="#b87a14"/></linearGradient></defs>
+   <path d="M32 3l25 12v26L32 61 7 41V15z" fill="#1a0707" stroke="url(#lg)" stroke-width="2.5"/>
+   <path d="M32 11c-9 0-16 6-16 16 0 9 5 17 16 24 11-7 16-15 16-24 0-10-7-16-16-16z" fill="#c4261c" stroke="#ffd77d" stroke-width="1.5"/>
+   <path d="M21 25l9 3-1 5-8-3zM43 25l-9 3 1 5 8-3z" fill="#fff4c4"/><path d="M26 41h12l-3 6h-6z" fill="url(#lg)"/></svg>
+  <div class="title">JARVIS<b>•</b>Панель управления</div>
+  <div class="spacer"></div>
+  <div class="pill"><span class="dot" id="hdot"></span><span id="htxt">…</span></div>
+  <div class="ws"><b>WORKSHOP_07</b><span>STARK INDUSTRIES <i>▲</i></span></div>
+  <div class="clock"><b id="ck">--:--:--</b><span id="cd">--.--.----</span></div>
+ </header>
+
+ <div class="shell">
+  <nav class="panel" id="nav">
+   <a data-p="home" class="on"><svg><use href="#i-home"/></svg><span>Главная</span></a>
+   <a data-p="cmds"><svg><use href="#i-mic"/></svg><span>Голосовые команды</span></a>
+   <a data-p="voice"><svg><use href="#i-wave"/></svg><span>Голос</span></a>
+   <a data-p="brain"><svg><use href="#i-chip"/></svg><span>Мозг (ИИ)</span></a>
+   <a data-p="greet"><svg><use href="#i-hello"/></svg><span>Приветствие</span></a>
+   <a data-p="auto"><svg><use href="#i-pwr"/></svg><span>Автозапуск</span></a>
+   <a data-p="log"><svg><use href="#i-doc"/></svg><span>Журнал</span></a>
+   <a data-p="set"><svg><use href="#i-gear"/></svg><span>Настройки</span></a>
+   <div class="navfoot">
+    <svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="none" stroke="#e0261c" stroke-width="3" stroke-dasharray="90 36" class="r1" style="transform-origin:24px 24px"/><circle cx="24" cy="24" r="6" fill="#7be8ff" class="core-glow"/><circle cx="24" cy="24" r="12" fill="none" stroke="#e8b44a" stroke-width="1.5"/></svg>
+    <div><b>JARVIS CORE</b><span><i class="dot off" id="ndot" style="width:7px;height:7px;display:inline-block"></i><em style="font-style:normal" id="ntxt">…</em></span></div>
+   </div>
+  </nav>
+
+  <main>
+  <!-- ГЛАВНАЯ -->
+  <section class="page on" id="p-home">
+   <div class="home">
+    <div class="panel stage" id="stage">
+     <div class="calls" id="calls">
+      <div class="call" id="c-voice" data-t="0.52,0.085"><svg><use href="#i-wave"/></svg><div><small>Голос:</small><b id="v-voice">…</b></div></div>
+      <div class="call" id="c-brain" data-t="0.575,0.245"><svg><use href="#i-chip"/></svg><div><small>Мозг:</small><b id="v-brain">…</b></div></div>
+      <div class="call" id="c-mic" data-t="0.30,0.44"><svg><use href="#i-mic"/></svg><div><small>Микрофон:</small><b id="v-mic">…</b></div></div>
+      <div class="call click" id="c-auto" data-t="0.42,0.72" title="Нажмите, чтобы переключить"><svg><use href="#i-pwr"/></svg><div><small>Автозапуск:</small><b id="v-auto">…</b></div></div>
+     </div>
+     <div class="suitwrap" id="suitwrap">
+      <div class="beam"></div>
+      <img class="suit" id="suit" src="/static/suit.jpg" alt="">
+      <div class="plat"><i></i><i></i><i></i><i></i></div>
+     </div>
+     <svg id="lines"></svg>
+     <div class="stagefoot">MARK&nbsp;LXXXV&nbsp;•&nbsp;J.A.R.V.I.S.</div>
+    </div>
+
+    <div class="right">
+     <div class="panel core">
+      <div>
+       <h2>JARVIS</h2>
+       <div class="on" id="coreon"><span class="dot"></span><span id="coreon-t">ONLINE</span></div>
+       <div class="en">ЭНЕРГИЯ ДУГИ<b>100%</b></div>
+      </div>
+      <div style="text-align:center">
+       <svg class="reactor" viewBox="0 0 200 200">
+        <defs><radialGradient id="cg"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#9eefff"/><stop offset=".75" stop-color="#2fa8d6" stop-opacity=".6"/><stop offset="1" stop-color="#2fa8d6" stop-opacity="0"/></radialGradient></defs>
+        <g class="r1"><circle cx="100" cy="100" r="94" fill="none" stroke="#e8b44a" stroke-width="3" stroke-dasharray="140 18 6 18"/></g>
+        <g class="r2"><circle cx="100" cy="100" r="82" fill="none" stroke="#e0261c" stroke-width="9" stroke-dasharray="46 10"/></g>
+        <circle cx="100" cy="100" r="69" fill="none" stroke="#ffd77d" stroke-width="1.5"/>
+        <g class="r3" id="coils"></g>
+        <circle cx="100" cy="100" r="40" fill="#0a1218" stroke="#e8b44a" stroke-width="2"/>
+        <circle class="core-glow" cx="100" cy="100" r="40" fill="url(#cg)"/>
+        <path d="M100 76l21 36H79z" fill="none" stroke="#e9fbff" stroke-width="2.5" opacity=".9"/>
+        <text x="100" y="22" text-anchor="middle" font-size="9" fill="#ffd77d" letter-spacing="2">100%</text>
+        <text x="6" y="103" font-size="8" fill="#ff9d93" letter-spacing="1">PWR</text><text x="172" y="103" font-size="8" fill="#ff9d93" letter-spacing="1">STABLE</text>
+       </svg>
+      </div>
+     </div>
+
+     <div class="panel cmdmini">
+      <div class="ph"><svg><use href="#i-mic"/></svg>Голосовые команды <span style="margin-left:auto"><a class="btn sm ghost" onclick="go('cmds')">Все</a></span></div>
+      <div id="mini"></div>
+     </div>
+
+     <div class="panel chat">
+      <div class="ph"><svg><use href="#i-hello"/></svg>JARVIS</div>
+      <div class="body scr" id="chat"></div>
+      <div class="cmdbar"><input type="text" id="cmd" placeholder="Скажи Джарвису текстом: открой хром, сколько времени…" autocomplete="off"><button class="btn red" id="runbtn">Пуск</button></div>
+     </div>
+
+     <div class="panel">
+      <div class="ph"><svg><use href="#i-sliders"/></svg>Настройки воспроизведения <a class="btn sm ghost" style="margin-left:auto" id="h-test">▶ Проверить</a></div>
+      <div class="pb2">
+       <div class="slr"><label><svg><use href="#i-speed"/></svg>Скорость речи</label><div><span class="v" id="h-rv"></span><input type="range" id="h-rate" min="-10" max="10" step="1"><div class="ticks"><span>медленнее</span><span>норма</span><span>быстрее</span></div></div></div>
+       <div class="slr"><label><svg><use href="#i-vol"/></svg>Громкость</label><div><span class="v" id="h-vv"></span><input type="range" id="h-vol" min="0" max="100" step="1"><div class="ticks"><span>0%</span><span>50%</span><span>100%</span></div></div></div>
+      </div>
+     </div>
+    </div>
+   </div>
+  </section>
+
+  <!-- КОМАНДЫ -->
+  <section class="page" id="p-cmds">
+   <div class="panel hero"><div class="t"><h1>Голосовые команды</h1><p>Что Джарвис умеет открывать по голосу. Скажите «Джарвис, открой …» и одну из фраз. Изменения сохраняются сразу в <b>apps.json</b> и работают без перезапуска.</p></div><div class="art"></div></div>
+   <div class="row" style="margin-bottom:14px"><button class="btn red" onclick="editCmd()"><svg width="14" height="14" style="stroke:currentColor;fill:none;stroke-width:2"><use href="#i-plus"/></svg> Добавить команду</button><span class="hint" id="cmdhint"></span></div>
+   <div class="panel" style="margin-bottom:14px"><div class="cl" id="cl"></div></div>
+   <div class="grid2">
+    <div class="panel"><div class="ph"><svg><use href="#i-sliders"/></svg>Рабочий режим</div><div class="pb">
+      <label class="f"><span>Фразы запуска (через |)</span><input type="text" id="ws-ph"></label>
+      <label class="f"><span>Что отвечает</span><input type="text" id="ws-say"></label>
+      <div class="hint">Переключатель «в рабочем наборе» у команды определяет, что откроется по фразе «пора работать».</div>
+      <div class="row" style="margin-top:12px"><button class="btn" id="ws-save">Сохранить</button></div></div></div>
+    <div class="panel"><div class="ph"><svg><use href="#i-mic"/></svg>Глаголы открытия</div><div class="pb">
+      <label class="f"><span>Слова «открой» (через |)</span><input type="text" id="verbs"></label>
+      <div class="hint">Пример: открой|запусти|включи. После изменения этих слов и фраз рабочего режима нужен перезапуск Джарвиса.</div>
+      <div class="row" style="margin-top:12px"><button class="btn" id="verbs-save">Сохранить</button><button class="btn ghost" onclick="restartJarvis()">Перезапустить Джарвиса</button></div></div></div>
+   </div>
+  </section>
+
+  <!-- ГОЛОС -->
+  <section class="page" id="p-voice">
+   <div class="panel hero"><div class="t"><h1>Голос</h1><p>Чем и как Джарвис говорит. Настройки пишутся в <b>options\plugin_tts_sapi.json</b> и вступают в силу после перезапуска Джарвиса. Кнопка проверки озвучивает с текущими значениями сразу.</p></div><div class="art"></div></div>
+   <div class="grid2 wide fill">
+    <div class="panel"><div class="ph"><svg><use href="#i-wave"/></svg>Параметры</div><div class="pb">
+      <label class="f"><span>Голос (Windows SAPI)</span><select id="v-sel"></select></label>
+      <div class="lab">Скорость речи <b id="v-rv" style="float:right;color:var(--gold2)"></b></div><input type="range" id="v-rate" min="-10" max="10" step="1"><div class="ticks"><span>-10 медленнее</span><span>0</span><span>+10 быстрее</span></div>
+      <div class="lab" style="margin-top:16px">Громкость <b id="v-vv" style="float:right;color:var(--gold2)"></b></div><input type="range" id="v-vol" min="0" max="100"><div class="ticks"><span>0%</span><span>50%</span><span>100%</span></div>
+      <div class="row" style="margin-top:18px"><button class="btn red" id="v-save">Сохранить</button><button class="btn" id="v-test">▶ Проверить голос</button></div>
+    </div></div>
+    <div class="stack">
+     <div class="panel"><div class="ph"><svg><use href="#i-hello"/></svg>Текст для проверки</div><div class="pb">
+      <textarea id="v-text" style="min-height:110px;font-family:var(--font);font-size:15px">Здравствуйте, Амир! Я Джарвис. Так звучит мой голос.</textarea>
+      <div class="wave still" id="v-wave" style="margin-top:12px"></div></div></div>
+     <div class="panel"><div class="ph"><svg><use href="#i-doc"/></svg>Подсказка</div><div class="pb hint">Мужской русский голос — <b style="color:var(--gold2)">Pavel</b>. Если нужного голоса нет в списке, его можно доустановить в Параметрах Windows → Время и язык → Речь. Имя «Джарвис» произносится с ударением на первую «а» автоматически.</div></div>
+    </div>
+   </div>
+   <div class="panel" style="margin-top:14px"><div class="ph"><svg><use href="#i-wave"/></svg>Установленные голоса Windows</div><div id="vlist"></div></div>
+  </section>
+
+  <!-- МОЗГ -->
+  <section class="page" id="p-brain">
+   <div class="panel hero"><div class="t"><h1>Мозг (ИИ)</h1><p>Ответы на всё, что не является командой, даёт облачная модель через OpenRouter (или локальная Ollama, если выбран этот вариант). Настройки пишутся в <b>options\plugin_brain.json</b>.</p></div><div class="art"></div></div>
+   <div class="grid2 wide fill">
+    <div class="stack">
+     <div class="panel"><div class="ph"><svg><use href="#i-chip"/></svg>Модель <span class="pill" style="margin-left:auto;padding:3px 12px"><span class="dot" id="odot"></span><span id="otxt">OpenRouter</span></span></div><div class="pb">
+      <div class="row" style="justify-content:space-between;margin-bottom:14px"><span class="lab" style="margin:0">Мозг включён</span><div class="sw" id="b-en"></div></div>
+      <label class="f"><span>Где работает мозг</span><select id="b-prov"><option value="openrouter">Облако — OpenRouter</option><option value="ollama">Локально — Ollama</option></select></label>
+      <label class="f"><span>Модель</span><select id="b-model"></select></label>
+      <div class="grid2" style="gap:12px">
+       <label class="f"><span>Креативность (temperature)</span><input type="number" step="0.1" min="0" max="2" id="b-temp"></label>
+       <label class="f"><span>Макс. длина ответа (токены)</span><input type="number" step="10" min="20" id="b-np"></label>
+       <label class="f"><span>Память (реплик)</span><input type="number" min="0" max="30" id="b-hist"></label>
+       <label class="f"><span>«Сейчас подумаю» через (сек)</span><input type="number" step="0.5" min="0" id="b-fill"></label>
+      </div>
+      <label class="f"><span>Фраза ожидания</span><input type="text" id="b-filltxt"></label>
+      <div class="row"><button class="btn red" id="b-save">Сохранить</button></div>
+     </div></div>
+    </div>
+    <div class="panel" style="display:flex;flex-direction:column"><div class="ph"><svg><use href="#i-doc"/></svg>Характер и инструкции (system prompt)</div><div class="pb" style="flex:1;display:flex;flex-direction:column"><textarea id="b-sys" style="flex:1;min-height:300px;font-family:var(--font);font-size:14px"></textarea><div class="hint" style="margin-top:8px">Здесь описано, кто такой Джарвис и как он отвечает. Меняйте осторожно и сохраняйте.</div></div></div>
+   </div>
+   <div class="panel" style="margin-top:14px"><div class="ph"><svg><use href="#i-chip"/></svg>Подключение</div><div class="pb"><div class="row" style="gap:28px"><div><div class="lab">Статус</div><span id="o-st"></span></div><div><div class="lab">Адрес</div><span class="chip" id="o-url"></span></div><div style="flex:1"><div class="lab" id="o-mlab">Доступные модели</div><span id="o-models"></span></div></div>
+    <div class="hint" style="margin-top:10px">Облако: нужен интернет и ключ OpenRouter (хранится в options\openrouter_key.txt, в панели не показывается). Без интернета Джарвис скажет «Не могу связаться с облачным мозгом». Локально: модель Ollama должна быть скачана. После смены настроек перезапустите Джарвиса.</div></div></div>
+  </section>
+
+  <!-- ПРИВЕТСТВИЕ -->
+  <section class="page" id="p-greet">
+   <div class="panel hero"><div class="t"><h1>Приветствие</h1><p>Что Джарвис говорит при включении ноутбука. Хранится в <b>apps.json</b>, раздел greeting.</p></div><div class="art"></div></div>
+   <div class="grid2 fill">
+    <div class="panel"><div class="ph"><svg><use href="#i-hello"/></svg>Текст</div><div class="pb">
+     <div class="row" style="justify-content:space-between;margin-bottom:14px"><span class="lab" style="margin:0">Приветствие включено</span><div class="sw" id="g-en"></div></div>
+     <textarea id="g-text" style="min-height:130px;font-family:var(--font);font-size:15px"></textarea>
+     <div class="row" style="margin:10px 0"><span class="hint">Подстановка:</span><a class="chip" style="cursor:pointer" onclick="insPart()">{part}</a><span class="hint">= Доброе утро / День / Вечер / Ночи</span></div>
+     <div class="row"><button class="btn red" id="g-save">Сохранить</button><button class="btn" id="g-test">▶ Озвучить</button></div></div></div>
+    <div class="panel"><div class="ph"><svg><use href="#i-play"/></svg>Как это прозвучит</div><div class="pv"><div class="msg"><div class="av"></div><div class="bubble" id="g-prev"></div></div><div class="wave still" style="margin-top:18px" id="g-wave"></div></div></div>
+   </div>
+   <div class="panel" style="margin-top:14px"><div class="ph"><svg><use href="#i-hello"/></svg>Готовые варианты</div><div class="pb" id="g-pre" style="display:flex;gap:10px;flex-wrap:wrap"></div></div>
+  </section>
+
+  <!-- АВТОЗАПУСК -->
+  <section class="page" id="p-auto">
+   <div class="panel hero"><div class="t"><h1>Автозапуск</h1><p>Запускать Джарвиса автоматически при входе в Windows. Это ярлык <b>Jarvis.lnk</b> в папке автозагрузки.</p></div><div class="art"></div></div>
+   <div class="grid2 fill">
+    <div class="panel fillcol"><div class="big-sw"><div class="sw" id="a-sw"></div><div><h2 id="a-t">…</h2><div class="hint" id="a-s"></div></div></div>
+     <div class="pb" style="border-top:1px solid rgba(232,180,74,.16);flex:1;display:flex;align-items:center;gap:22px"><div id="a-art" style="width:190px;flex:none"></div><div class="hint" style="font-size:13px"><div class="lab">Файл автозагрузки</div><span class="chip" id="a-path" style="word-break:break-all;border-radius:6px"></span><div class="lab" style="margin-top:14px">Что запускается</div><span class="chip">pythonw.exe jarvis_run.py</span><div class="lab" style="margin-top:14px">Сейчас</div><span id="a-now"></span></div></div></div>
+    <div class="panel"><div class="ph"><svg><use href="#i-doc"/></svg>Как это работает</div><div class="pb"><ol class="steps"><li>Вы включаете ноутбук и входите в Windows.</li><li>Запускается Джарвис в фоне, окон нет.</li><li>Он загружает распознавание речи, голос и мозг.</li><li>Здоровается и ждёт команду со слова «Джарвис».</li></ol></div></div>
+   </div>
+  </section>
+
+  <!-- ЖУРНАЛ -->
+  <section class="page" id="p-log">
+   <div class="panel hero"><div class="t"><h1>Живой журнал</h1><p>Последние события Джарвиса: что услышал, какую команду выполнил, что ответил мозг. Обновляется каждые 2 секунды.</p></div><div class="art"></div></div>
+   <div class="panel"><div class="ph"><svg><use href="#i-doc"/></svg>jarvis.log
+     <span class="row" style="margin-left:auto;gap:8px"><input type="text" id="l-f" placeholder="Фильтр…" style="width:170px;padding:5px 9px"><a class="btn sm" id="l-pause">Пауза</a><a class="btn sm ghost" id="l-clear">Очистить экран</a></span></div>
+     <div class="term scr" id="term"></div></div>
+  </section>
+
+  <!-- НАСТРОЙКИ -->
+  <section class="page" id="p-set">
+   <div class="panel hero"><div class="t"><h1>Настройки</h1><p>Все конфиги Ирины/Джарвиса и плагины. Редактирование идёт в реальные файлы, перед каждой записью делается копия в <b>options_backups</b>.</p></div><div class="art"></div></div>
+   <div class="panel" style="margin-bottom:14px"><div class="ph"><svg><use href="#i-mic"/></svg>Имена активации</div><div class="pb">
+     <label class="f"><span>Как Джарвис отзывается (через |)</span><input type="text" id="s-names"></label>
+     <div class="row"><button class="btn red" id="s-names-save">Сохранить</button><button class="btn" id="s-names-def">Вернуть «Джарвис»</button><button class="btn ghost" onclick="restartJarvis()">Перезапустить Джарвиса</button></div></div></div>
+   <div class="opts">
+    <div class="panel"><div class="ph"><svg><use href="#i-gear"/></svg>Файлы</div><div class="flist scr" id="flist"></div></div>
+    <div class="panel"><div class="ph"><svg><use href="#i-sliders"/></svg><span id="s-title">Выберите файл</span>
+      <span class="row" style="margin-left:auto;gap:8px"><a class="btn sm ghost" id="s-raw">JSON</a><a class="btn sm" id="s-save" style="display:none">Сохранить</a></span></div>
+     <div class="pb" id="s-body" style="max-height:calc(100vh - 330px);overflow:auto"><div class="hint">Слева выберите файл options или плагин.</div></div></div>
+   </div>
+  </section>
+  </main>
+ </div>
+
+ <footer><span>Система: стабильна<span class="dot"></span></span><span>Подключение: локальное, защищено <svg width="12" height="12" style="stroke:var(--gold);fill:none;stroke-width:2;vertical-align:-1px"><use href="#i-lock"/></svg></span><span class="r">STARK TECH • SECURE HUD v3.0</span></footer>
+</div>
+
+<dialog id="dlg"><h3 class="ph" id="dlg-t">Команда</h3><div class="pb">
+ <label class="f"><span>Тип</span><select id="d-type"><option value="apps">Программа</option><option value="sites">Сайт</option></select></label>
+ <label class="f"><span>Ключ (латиницей, без пробелов)</span><input type="text" id="d-key"></label>
+ <label class="f"><span>Фразы, как вы говорите (через запятую, маленькими буквами)</span><input type="text" id="d-names"></label>
+ <label class="f"><span id="d-tl">Путь к программе</span><input type="text" id="d-target"></label>
+ <label class="f" id="d-argw"><span>Аргументы (через пробел, необязательно)</span><input type="text" id="d-args"></label>
+ <label class="f"><span>Что отвечает Джарвис</span><input type="text" id="d-say"></label>
+ <div class="row"><div class="sw" id="d-ws"></div><span class="hint">Открывать по фразе «пора работать»</span></div>
+ <div class="row" style="margin-top:18px;justify-content:flex-end"><button class="btn ghost" id="d-cancel">Отмена</button><button class="btn red" id="d-ok">Сохранить</button></div>
+</div></dialog>
+<div id="toast"></div>
+
+<script>
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function api(p,body){const o=body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)};
+  const r=await fetch(p,o);let d={};try{d=await r.json()}catch(e){}if(!r.ok&&!d.error)d.error='HTTP '+r.status;return d}
+function toast(m,err){const t=document.createElement('div');t.className='toast'+(err?' err':'');t.textContent=m;$('#toast').append(t);setTimeout(()=>t.remove(),err?5000:2600)}
+let S={},A={apps:{},sites:{}},B={},V=[],cur='home',timers={};
+const DEFAULT_NAMES='джарвис|джарвиса|джарвису|джарвисом|джарвисе|джервис|джарвес|жарвис|джарвиз|ярвис|джарви|jarvis';
+
+/* nav */
+function go(p){cur=p;$$('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.p===p));$$('.page').forEach(s=>s.classList.toggle('on',s.id==='p-'+p));
+  if(p==='home')setTimeout(drawLines,60);if(p==='log')pollLog(true);if(p==='set'&&!$('#flist').children.length)loadFiles();if(p==='cmds')renderCmds();location.hash=p}
+$$('#nav a').forEach(a=>a.onclick=()=>go(a.dataset.p));
+
+/* clock + sparks + coils */
+function tick(){const d=new Date(),z=n=>String(n).padStart(2,'0');$('#ck').textContent=`${z(d.getHours())}:${z(d.getMinutes())}:${z(d.getSeconds())}`;$('#cd').textContent=`${z(d.getDate())}.${z(d.getMonth()+1)}.${d.getFullYear()}`}
+setInterval(tick,1000);tick();
+(function(){let g='';for(let i=0;i<10;i++)g+=`<path d="M92 36h16l-3 16H95z" fill="#e0261c" stroke="#ffd77d" stroke-width="1" transform="rotate(${i*36} 100 100)"/>`;$('#coils').innerHTML=g})();
+(function sparks(){const c=$('#sparks'),x=c.getContext('2d');let W,H,P=[];function rs(){W=c.width=innerWidth;H=c.height=innerHeight}rs();addEventListener('resize',rs);
+  const mk=()=>({x:Math.random()*W,y:H+Math.random()*H*.3,r:Math.random()*1.8+.4,v:Math.random()*.6+.2,d:(Math.random()-.5)*.4,a:Math.random()*.7+.2,g:Math.random()<.35});
+  for(let i=0;i<70;i++){const p=mk();p.y=Math.random()*H;P.push(p)}
+  function f(){if(!document.hidden){x.clearRect(0,0,W,H);for(const p of P){p.y-=p.v;p.x+=p.d+Math.sin(p.y/60)*.15;if(p.y<-10){Object.assign(p,mk())}
+    x.globalAlpha=p.a*Math.min(1,p.y/200+.3);x.fillStyle=p.g?'#ffd77d':'#ff5a3a';x.shadowBlur=8;x.shadowColor=p.g?'#ffd77d':'#ff3b30';x.beginPath();x.arc(p.x,p.y,p.r,0,6.3);x.fill()}}requestAnimationFrame(f)}f()})();
+function waves(el,n,still){el.innerHTML=Array.from({length:n},(_, i)=>`<i style="--h:${6+Math.round(Math.abs(Math.sin(i*1.7)*16+Math.cos(i*.6)*8))}px;animation-delay:${(i*.07).toFixed(2)}s"></i>`).join('');el.classList.toggle('still',!!still)}
+
+/* callout lines */
+function layoutSuit(){const st=$('#stage'),w=$('#suitwrap');const ar=590/1020,H=st.clientHeight,W=st.clientWidth;let h=H-24,wd=h*ar;if(wd>W*.76){wd=W*.76;h=wd/ar}
+  w.style.width=wd+'px';w.style.height=h+'px';w.style.right=Math.max(6,W*.015)+'px';w.style.bottom='24px'}
+function drawLines(){const st=$('#stage'),svg=$('#lines');if(!st||!st.offsetWidth)return;layoutSuit();const sb=st.getBoundingClientRect(),wb=$('#suitwrap').getBoundingClientRect();
+  svg.setAttribute('viewBox',`0 0 ${sb.width} ${sb.height}`);let h='';
+  $$('.call',st).forEach(c=>{const r=c.getBoundingClientRect();const [tx,ty]=c.dataset.t.split(',').map(Number);
+    const x1=r.right-sb.left,y1=r.top+r.height/2-sb.top,x2=wb.left-sb.left+wb.width*tx,y2=wb.top-sb.top+wb.height*ty;
+    const dy=Math.abs(y2-y1),xm=Math.min(x1+26,x2-20),xe=Math.min(xm+dy,x2-6);
+    h+=`<path d="M${x1} ${y1}H${xm}L${xe} ${y2}H${x2}"/><circle cx="${x2}" cy="${y2}" r="4.5"/><circle cx="${x1}" cy="${y1}" r="3"/>`});svg.innerHTML=h}
+addEventListener('resize',drawLines);new ResizeObserver(drawLines).observe($('#stage'));
+
+/* status */
+async function refresh(){const d=await api('/api/state');if(!d||d.error){$('#htxt').textContent='панель: нет связи';return}S=d;
+  const on=d.running;$('#hdot').classList.toggle('off',!on);$('#htxt').textContent=on?'JARVIS онлайн':'JARVIS остановлен';
+  $('#ndot').classList.toggle('off',!on);$('#ntxt').textContent=on?'ONLINE':'OFFLINE';
+  $('#coreon').classList.toggle('off',!on);$('#coreon-t').textContent=on?'ONLINE':'OFFLINE';
+  $('#v-voice').textContent=d.voice;$('#v-brain').innerHTML=esc(d.model||'—')+` <i class="dot ${(d.brainUp??d.ollamaUp)?'':'off'}" style="display:inline-block;width:7px;height:7px;vertical-align:1px" title="${d.provider==='ollama'?'Ollama':'OpenRouter'} ${(d.brainUp??d.ollamaUp)?'доступен':'недоступен'}"></i>`;
+  $('#v-mic').textContent=on?'активен':'не слушает';$('#c-mic').title=d.mic||'';$('#v-auto').textContent=d.autostart?'вкл':'выкл';
+  if(document.activeElement.id!=='h-rate'){$('#h-rate').value=d.rate;$('#h-vol').value=d.volume;sl()}
+  {const up=d.brainUp??d.ollamaUp,nm=d.provider==='ollama'?'Ollama':'OpenRouter';$('#odot').classList.toggle('off',!up);$('#otxt').textContent=nm+(up?' онлайн':' недоступен')}
+  autoUI();drawLines()}
+function rt(v){v=+v;return (v>0?'+':'')+v}
+function sl(){for(const [i,o,t] of [['h-rate','h-rv',rt],['h-vol','h-vv',v=>v+'%'],['v-rate','v-rv',rt],['v-vol','v-vv',v=>v+'%']]){const e=$('#'+i);if(!e)continue;const mn=+e.min,mx=+e.max;e.style.setProperty('--p',((e.value-mn)/(mx-mn)*100)+'%');$('#'+o).textContent=t(e.value)}}
+function autoUI(){const on=S.autostart;if(!$('#a-art').firstChild)$('#a-art').innerHTML=$('.reactor').outerHTML.replace('class="reactor"','class="reactor" style="width:190px;height:190px"');$('#a-path').textContent='%APPDATA%\\Microsoft\\Windows\\Start Menu\\Programs\\Startup\\Jarvis.lnk';$('#a-now').textContent=(on?'в автозагрузке':'отключён')+(S.running?', Джарвис работает':', Джарвис остановлен');$('#a-sw').classList.toggle('on',on);$('#a-t').textContent=on?'Автозапуск включён':'Автозапуск выключен';$('#a-s').textContent=on?'Джарвис стартует вместе с Windows и поздоровается.':'Джарвис запускается только вручную, ярлыком «Джарвис» на рабочем столе.'}
+async function toggleAuto(){const d=await api('/api/autostart',{on:!S.autostart});if(d.ok){S.autostart=d.autostart;toast('Автозапуск: '+(d.autostart?'включён':'выключен'));$('#v-auto').textContent=d.autostart?'вкл':'выкл';autoUI()}else toast('Не удалось изменить автозапуск',1)}
+$('#c-auto').onclick=toggleAuto;$('#a-sw').onclick=toggleAuto;
+async function restartJarvis(){if(!confirm('Перезапустить Джарвиса? Он на несколько секунд замолчит и поздоровается заново.'))return;const d=await api('/api/restart',{});toast(d.ok?'Джарвис перезапускается…':'Не удалось перезапустить',!d.ok)}
+
+/* chat */
+function addMsg(t,me){const c=$('#chat'),d=new Date(),z=n=>String(n).padStart(2,'0');const m=document.createElement('div');m.className='msg'+(me?' me':'');
+  m.innerHTML=(me?'':'<div class="av"></div>')+`<div class="bubble">${esc(t)}<time>${z(d.getHours())}:${z(d.getMinutes())}</time></div>`;c.append(m);c.scrollTop=c.scrollHeight;return m}
+async function runCmd(){const i=$('#cmd'),t=i.value.trim();if(!t)return;i.value='';addMsg(t,1);const w=addMsg('Выполняю…');$('#runbtn').disabled=true;
+  const d=await api('/api/command',{command:t});w.querySelector('.bubble').firstChild.textContent=d.reply||d.error||'Готово';$('#runbtn').disabled=false}
+$('#runbtn').onclick=runCmd;$('#cmd').onkeydown=e=>{if(e.key==='Enter')runCmd()};
+
+/* home sliders (autosave) */
+let saveT;function saveHome(){clearTimeout(saveT);saveT=setTimeout(async()=>{const d=await api('/api/voice',{rate:+$('#h-rate').value,volume:+$('#h-vol').value});toast(d.ok?'Сохранено: скорость и громкость':'Ошибка сохранения',!d.ok)},600)}
+['h-rate','h-vol'].forEach(i=>$('#'+i).oninput=()=>{sl();saveHome()});
+$('#h-test').onclick=()=>testVoice(+$('#h-rate').value,+$('#h-vol').value,'Это проверка голоса. Скорость и громкость выбраны.');
+async function testVoice(rate,vol,text,btn){toast('Говорю…');const d=await api('/api/voice/test',{voiceTokenId:S.voiceTokenId,rate,volume:vol,text});if(!d.ok)toast('Не получилось озвучить: '+(d.error||''),1)}
+
+/* mini commands + full commands */
+function allCmds(){const o=[];for(const s of ['apps','sites'])for(const [k,v] of Object.entries(A[s]||{}))o.push({sect:s,key:k,...v});return o}
+function renderMini(){const l=allCmds().slice(0,3);$('#mini').innerHTML=l.map(c=>`<div class="item"><span>открой ${esc((c.names||[])[0]||c.key)}</span><div class="wave"></div></div>`).join('');$$('#mini .wave').forEach(w=>waves(w,22))}
+function renderCmds(){const ws=A.work_set||{},inw=new Set([...(ws.apps||[]),...(ws.sites||[])]);const l=allCmds();$('#cmdhint').textContent=`Всего команд: ${l.length}`;
+  const row=c=>`<div class="crow"><div class="ic"><svg><use href="#i-${c.sect==='apps'?'app':'web'}"/></svg></div><div class="nm"><b>${esc((c.names||[])[0]||c.key)}</b><small>${c.sect==='apps'?'ПРОГРАММА':'САЙТ'} • ${esc(c.key)}</small></div>
+   <div class="tg"><div>${(c.names||[]).map(n=>`<span class="chip">${esc(n)}</span>`).join('')}</div>${esc(c.path||c.url||'')}</div>
+   <div title="В рабочем наборе («пора работать»)" style="text-align:center"><div class="sw ${inw.has(c.key)?'on':''}" data-ws="${c.sect}|${c.key}" style="margin:0 auto"></div><small style="font-size:10px;letter-spacing:.12em;color:var(--mut)">РАБ. НАБОР</small></div>
+   <div class="act"><button class="ib" title="Запустить" data-run="${esc((c.names||[])[0]||'')}"><svg><use href="#i-play"/></svg></button><button class="ib" title="Изменить" data-ed="${c.sect}|${c.key}"><svg><use href="#i-edit"/></svg></button><button class="ib del" title="Удалить" data-del="${c.sect}|${c.key}"><svg><use href="#i-del"/></svg></button></div></div>`;
+  $('#cl').innerHTML=`<div class="sechd">Программы</div>`+l.filter(c=>c.sect==='apps').map(row).join('')+`<div class="sechd">Сайты</div>`+l.filter(c=>c.sect==='sites').map(row).join('');
+  $('#ws-ph').value=ws.phrases||'';$('#ws-say').value=ws.say||'';$('#verbs').value=A.open_verbs||''}
+$('#cl').onclick=async e=>{const b=e.target.closest('[data-ws],[data-run],[data-ed],[data-del]');if(!b)return;
+  if(b.dataset.ws){const [s,k]=b.dataset.ws.split('|');A.work_set=A.work_set||{apps:[],sites:[]};const a=A.work_set[s]=A.work_set[s]||[];const i=a.indexOf(k);i<0?a.push(k):a.splice(i,1);await saveApps('Рабочий набор обновлён')}
+  else if(b.dataset.run){const n=b.dataset.run;if(!n)return;toast('Запускаю: '+n);const d=await api('/api/command',{command:'открой '+n});if(!d.ok)toast('Не получилось: '+(d.error||''),1)}
+  else if(b.dataset.ed){editCmd(...b.dataset.ed.split('|'))}
+  else if(b.dataset.del){const [s,k]=b.dataset.del.split('|');if(confirm('Удалить команду «'+k+'»?')){delete A[s][k];for(const x of ['apps','sites']){const a=(A.work_set||{})[x];if(a&&a.includes(k))a.splice(a.indexOf(k),1)}await saveApps('Команда удалена')}}};
+async function saveApps(msg){const d=await api('/api/apps',A);toast(d.ok?(msg||'Сохранено'):'Ошибка: '+(d.error||''),!d.ok);renderCmds();renderMini();refresh()}
+$('#ws-save').onclick=()=>{A.work_set=A.work_set||{};A.work_set.phrases=$('#ws-ph').value.trim();A.work_set.say=$('#ws-say').value.trim();saveApps('Рабочий режим сохранён')};
+$('#verbs-save').onclick=()=>{A.open_verbs=$('#verbs').value.trim();saveApps('Глаголы сохранены')};
+let edOld=null;
+function editCmd(s,k){edOld=s?[s,k]:null;const c=s?A[s][k]:{};$('#dlg-t').textContent=s?'Изменить команду':'Новая команда';$('#d-type').value=s||'apps';$('#d-key').value=k||'';$('#d-names').value=(c.names||[]).join(', ');
+  $('#d-target').value=c.path||c.url||'';$('#d-args').value=(c.args||[]).join(' ');$('#d-say').value=c.say||'';
+  const inw=new Set([...((A.work_set||{}).apps||[]),...((A.work_set||{}).sites||[])]);$('#d-ws').classList.toggle('on',inw.has(k));dtype();$('#dlg').showModal()}
+function dtype(){const a=$('#d-type').value==='apps';$('#d-tl').textContent=a?'Путь к программе':'Адрес сайта (https://…)';$('#d-argw').style.display=a?'':'none'}
+$('#d-type').onchange=dtype;$('#d-ws').onclick=()=>$('#d-ws').classList.toggle('on');$('#d-cancel').onclick=()=>$('#dlg').close();
+$('#d-ok').onclick=async()=>{const s=$('#d-type').value,k=$('#d-key').value.trim().replace(/\s+/g,'_');if(!k||!$('#d-target').value.trim()){toast('Заполните ключ и путь',1);return}
+  const names=$('#d-names').value.split(',').map(x=>x.trim().toLowerCase()).filter(Boolean);const o={names};
+  if(s==='apps'){o.path=$('#d-target').value.trim();const a=$('#d-args').value.trim();if(a)o.args=a.split(/\s+/)}else o.url=$('#d-target').value.trim();o.say=$('#d-say').value.trim()||('Открываю '+(names[0]||k));
+  if(edOld){delete A[edOld[0]][edOld[1]];for(const x of ['apps','sites']){const a=(A.work_set||{})[x];if(a&&a.includes(edOld[1]))a.splice(a.indexOf(edOld[1]),1)}}
+  A[s]=A[s]||{};A[s][k]=o;A.work_set=A.work_set||{apps:[],sites:[]};const w=A.work_set[s]=A.work_set[s]||[];if($('#d-ws').classList.contains('on')&&!w.includes(k))w.push(k);
+  $('#dlg').close();await saveApps('Команда сохранена')};
+
+/* voice page */
+async function loadVoice(){V=await api('/api/voices');if(!Array.isArray(V))V=[];const ru=V.filter(v=>/ru/i.test(v.short)||/419|0419|ru/i.test(v.lang||''));const list=ru.length?ru.concat(V.filter(v=>!ru.includes(v))):V;
+  $('#v-sel').innerHTML=list.map(v=>`<option value="${esc(v.id)}">${esc(v.name)}${v.gender?' ('+esc(v.gender)+')':''}</option>`).join('');
+  const cur=S.voiceTokenId;if(cur&&![...$('#v-sel').options].some(o=>o.value===cur))$('#v-sel').insertAdjacentHTML('afterbegin',`<option value="${esc(cur)}">${esc(S.voice)}</option>`);
+  $('#v-sel').value=cur;renderVlist(list);$('#v-rate').value=S.rate;$('#v-vol').value=S.volume;sl();waves($('#v-wave'),48,1)}
+['v-rate','v-vol'].forEach(i=>$('#'+i).oninput=sl);
+$('#v-save').onclick=async()=>{const d=await api('/api/voice',{voiceTokenId:$('#v-sel').value,rate:+$('#v-rate').value,volume:+$('#v-vol').value});toast(d.ok?'Голос сохранён. Перезапустите Джарвиса, чтобы применить.':'Ошибка',!d.ok);refresh()};
+$('#v-test').onclick=async()=>{const w=$('#v-wave');w.classList.remove('still');toast('Говорю…');const o=await api('/api/voice/test',{voiceTokenId:$('#v-sel').value,rate:+$('#v-rate').value,volume:+$('#v-vol').value,text:$('#v-text').value});w.classList.add('still');if(!o.ok)toast('Ошибка озвучки: '+(o.error||''),1)};
+function renderVlist(list){$('#vlist').innerHTML=list.map(v=>`<div class="crow" style="grid-template-columns:34px 1fr auto auto"><div class="ic"><svg><use href="#i-wave"/></svg></div><div class="nm"><b>${esc(v.name)}</b><small>${esc(v.gender||'')} • ${esc(v.short)}</small></div><span class="chip ${v.id===S.voiceTokenId?'':'red'}">${v.id===S.voiceTokenId?'ТЕКУЩИЙ':'ДОСТУПЕН'}</span><div class="act"><button class="ib" title="Выбрать" data-pick="${esc(v.id)}"><svg><use href="#i-edit"/></svg></button><button class="ib" title="Проверить" data-vt="${esc(v.id)}"><svg><use href="#i-play"/></svg></button></div></div>`).join('')}
+$('#vlist').onclick=async e=>{const b=e.target.closest('[data-pick],[data-vt]');if(!b)return;if(b.dataset.pick){$('#v-sel').value=b.dataset.pick;toast('Выбрано. Нажмите «Сохранить».')}else{toast('Говорю…');const o=await api('/api/voice/test',{voiceTokenId:b.dataset.vt,rate:+$('#v-rate').value,volume:+$('#v-vol').value,text:$('#v-text').value});if(!o.ok)toast('Ошибка озвучки',1)}};
+/* brain page */
+function brainModels(prov){const m=prov==='ollama'?(S.models||[]):(S.cloudModels||[]);return m}
+function fillBrainModels(prov,cur){const m=brainModels(prov);const ms=m.includes(cur)||!cur?m:[cur,...m];
+  $('#b-model').innerHTML=ms.map(x=>`<option>${esc(x)}</option>`).join('')||`<option>${esc(cur)}</option>`;$('#b-model').value=cur}
+async function loadBrain(){B=await api('/api/brain');const prov=B.provider||'openrouter';$('#b-prov').value=prov;fillBrainModels(prov,B.model||'');
+  $('#b-en').classList.toggle('on',B.enabled!==false);
+  $('#b-temp').value=B.temperature;$('#b-np').value=B.num_predict;$('#b-hist').value=B.history_turns;$('#b-fill').value=B.filler_after_sec;$('#b-filltxt').value=B.filler_text||'';$('#b-sys').value=B.system_prompt||'';
+  if(prov==='ollama'){$('#o-st').innerHTML=`<span class="dot ${S.ollamaUp?'':'off'}" style="display:inline-block"></span> Ollama ${S.ollamaUp?'работает':'недоступна'}`;$('#o-url').textContent=B.ollama_base_url||'http://127.0.0.1:11434';$('#o-models').innerHTML=(S.models||[]).map(m=>`<span class="chip">${esc(m)}</span>`).join('')||'—'}
+  else{$('#o-st').innerHTML=`<span class="dot ${S.cloudKeySet?'':'off'}" style="display:inline-block"></span> OpenRouter, ключ ${S.cloudKeySet?'задан':'не задан'}`;$('#o-url').textContent=B.base_url||'https://openrouter.ai/api/v1';$('#o-models').innerHTML=(S.cloudModels||[]).map(m=>`<span class="chip">${esc(m)}</span>`).join('')||'—'}}
+$('#b-prov').onchange=()=>{const prov=$('#b-prov').value;fillBrainModels(prov,prov===(B.provider||'openrouter')?(B.model||''):(prov==='ollama'?'':((S.cloudModels||[])[0]||'')))};
+$('#b-en').onclick=()=>$('#b-en').classList.toggle('on');
+$('#b-save').onclick=async()=>{const d=await api('/api/brain',{provider:$('#b-prov').value,enabled:$('#b-en').classList.contains('on'),model:$('#b-model').value,temperature:+$('#b-temp').value,num_predict:+$('#b-np').value,history_turns:+$('#b-hist').value,
+  filler_after_sec:+$('#b-fill').value,filler_text:$('#b-filltxt').value,system_prompt:$('#b-sys').value});toast(d.ok?'Мозг сохранён. Перезапустите Джарвиса, чтобы применить.':'Ошибка: '+(d.error||''),!d.ok);refresh()};
+/* greeting */
+function partNow(){const h=new Date().getHours();return h>=5&&h<12?'Доброе утро':h>=12&&h<18?'Добрый день':h>=18&&h<23?'Добрый вечер':'Доброй ночи'}
+function gprev(){$('#g-prev').textContent=$('#g-text').value.replace('{part}',partNow())}
+const PRE=['Здравствуйте, Амир! Добро пожаловать. Что будем делать сегодня?','{part}, Амир! Пора работать.','С возвращением, Амир. Все системы в норме. Чем займёмся?','Джарвис на связи. Чем могу помочь, Амир?','{part}! Рад вас видеть. Что нужно сделать?'];
+function loadGreet(){$('#g-pre').innerHTML=PRE.map((t,i)=>`<a class="btn sm ghost" data-pre="${i}" style="text-transform:none;letter-spacing:.03em;font-size:13px">${esc(t)}</a>`).join('');const g=A.greeting||{};$('#g-en').classList.toggle('on',g.enabled!==false);$('#g-text').value=g.text||'';gprev();waves($('#g-wave'),40,1)}
+function insPart(){const t=$('#g-text');t.setRangeText('{part}',t.selectionStart,t.selectionEnd,'end');gprev()}
+$('#g-pre').onclick=e=>{const b=e.target.closest('[data-pre]');if(b){$('#g-text').value=PRE[+b.dataset.pre];gprev()}};$('#g-text').oninput=gprev;$('#g-en').onclick=()=>$('#g-en').classList.toggle('on');
+$('#g-save').onclick=()=>{A.greeting=Object.assign(A.greeting||{},{enabled:$('#g-en').classList.contains('on'),text:$('#g-text').value});saveApps('Приветствие сохранено')};
+$('#g-test').onclick=async()=>{$('#g-wave').classList.remove('still');await testVoice(S.rate,S.volume,$('#g-prev').textContent);$('#g-wave').classList.add('still')};
+/* log */
+let logSize=0,clearSize=0,paused=false;
+function logHtml(l){const m=l.match(/^(\d\d:\d\d:\d\d)\s+(.*)$/);const tm=m?`<span class="tm">${m[1]}</span>`:'';const t=m?m[2]:l;let c='t';
+  if(/ERROR|CRASH|Traceback|Error/.test(t))c='ERR';else if(/\[TTS\]/.test(t))c='TTS';else if(/\[BRAIN\]/.test(t))c='BRAIN';else if(/^heard:/.test(t))c='HEARD';else if(/command executed|listening|ready/.test(t))c='CMD';
+  return `<div class="${c}">${tm}${esc(t)}</div>`}
+async function pollLog(force){if(cur!=='log'||(paused&&!force))return;const q=$('#l-f').value.toLowerCase();
+  const r=await api('/api/log?lines=600'+(clearSize?'&from='+clearSize:''));logSize=r.size||0;let lines=r.lines||[];
+  if(q)lines=lines.filter(l=>l.toLowerCase().includes(q));const t=$('#term'),bot=t.scrollHeight-t.scrollTop-t.clientHeight<40;
+  t.innerHTML=lines.map(logHtml).join('')||'<div class="t">— пусто —</div>';if(bot||force)t.scrollTop=t.scrollHeight}
+$('#l-pause').onclick=()=>{paused=!paused;$('#l-pause').textContent=paused?'Продолжить':'Пауза'};
+$('#l-clear').onclick=()=>{clearSize=logSize;pollLog(true)};$('#l-f').oninput=()=>pollLog(true);
+/* settings */
+let curF=null,rawMode=false;
+async function loadFiles(){const [o,p]=await Promise.all([api('/api/options'),api('/api/plugins')]);
+  $('#flist').innerHTML=`<div class="sechd">options</div>`+(o||[]).map(f=>`<a data-o="${esc(f)}">${esc(f)}</a>`).join('')+`<div class="sechd">plugins (чтение)</div>`+(p||[]).map(f=>`<a data-pl="${esc(f)}">${esc(f)}</a>`).join('');}
+$('#flist').onclick=e=>{const a=e.target.closest('a');if(!a)return;$$('#flist a').forEach(x=>x.classList.toggle('on',x===a));a.dataset.o?openOpt(a.dataset.o):openPlg(a.dataset.pl)};
+async function openOpt(f){const d=await api('/api/options/'+encodeURIComponent(f));curF={f,data:d.content||{}};$('#s-title').textContent='options/'+f;$('#s-save').style.display='';$('#s-raw').style.display='';renderForm()}
+async function openPlg(f){const d=await api('/api/plugins/'+encodeURIComponent(f));curF=null;$('#s-title').textContent='plugins/'+f;$('#s-save').style.display='none';$('#s-raw').style.display='none';$('#s-body').innerHTML=`<div class="code scr">${esc(d.code||d.error||'')}</div>`}
+function renderForm(){const b=$('#s-body');if(rawMode){b.innerHTML=`<textarea id="raw" style="min-height:360px">${esc(JSON.stringify(curF.data,null,2))}</textarea>`;return}
+  const ent=Object.entries(curF.data);if(!ent.length){b.innerHTML='<div class="hint">Файл пуст.</div>';return}
+  b.innerHTML=ent.map(([k,v])=>{let inp;const id='f_'+esc(k);
+    if(typeof v==='boolean')inp=`<div class="sw ${v?'on':''}" data-k="${esc(k)}" data-ty="b"></div>`;
+    else if(typeof v==='number')inp=`<input type="number" step="any" data-k="${esc(k)}" data-ty="n" value="${v}">`;
+    else if(typeof v==='string')inp=(v.length>70||v.includes('\n'))?`<textarea data-k="${esc(k)}" data-ty="s" style="min-height:110px">${esc(v)}</textarea>`:`<input type="text" data-k="${esc(k)}" data-ty="s" value="${esc(v)}">`;
+    else inp=`<textarea data-k="${esc(k)}" data-ty="j" style="min-height:80px">${esc(JSON.stringify(v,null,2))}</textarea>`;
+    return `<div class="kv"><div class="k ${k.startsWith('_')?'us':''}">${esc(k)}</div><div>${inp}</div></div>`}).join('')}
+$('#s-body').onclick=e=>{const s=e.target.closest('.sw[data-ty]');if(s)s.classList.toggle('on')};
+$('#s-raw').onclick=()=>{if(!curF)return;if(rawMode){try{curF.data=JSON.parse($('#raw').value)}catch(e){toast('Неверный JSON',1);return}}else collect();rawMode=!rawMode;$('#s-raw').textContent=rawMode?'Форма':'JSON';renderForm()};
+function collect(){const o={};for(const e of $$('#s-body [data-k]')){const k=e.dataset.k,t=e.dataset.ty;if(t==='b')o[k]=e.classList.contains('on');else if(t==='n')o[k]=e.value===''?0:+e.value;else if(t==='s')o[k]=e.value;else o[k]=JSON.parse(e.value)}
+  // keep keys that are not in the form (e.g. nothing) in original order
+  curF.data=Object.assign({},curF.data,o)}
+$('#s-save').onclick=async()=>{try{if(rawMode)curF.data=JSON.parse($('#raw').value);else collect()}catch(e){toast('Ошибка в значении: '+e.message,1);return}
+  const d=await api('/api/options/'+encodeURIComponent(curF.f),{content:curF.data});toast(d.ok?d.message+' (перезапустите Джарвиса)':'Ошибка: '+(d.error||''),!d.ok);refresh()};
+$('#s-names-save').onclick=async()=>{const d=await api('/api/names',{names:$('#s-names').value});toast(d.ok?d.message+'. Перезапустите Джарвиса.':'Ошибка',!d.ok)};
+$('#s-names-def').onclick=()=>{$('#s-names').value=DEFAULT_NAMES};
+
+/* boot */
+(async function(){A=await api('/api/apps');if(!A.apps)A={apps:{},sites:{}};await refresh();renderMini();renderCmds();loadVoice();loadBrain();loadGreet();$('#s-names').value=S.names||'';
+  sl();setInterval(refresh,5000);setInterval(()=>pollLog(),2000);const h=location.hash.slice(1);if(h&&$('#p-'+h))go(h);setTimeout(drawLines,200);
+  addMsg(S.greeting&&S.greeting.text?S.greeting.text.replace('{part}',partNow()):'Здравствуйте! Я Джарвис.');$('#coreon-t').textContent=S.running?'ONLINE':'OFFLINE'})();
+</script>
+</body></html>

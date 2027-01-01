@@ -1,0 +1,262 @@
+{
+  "_help": "ЕДИНОЕ МЕСТО ДЛЯ КОМАНД. Правьте этот файл блокнотом. 'names' - как вы говорите (маленькими буквами, как распознаёт Vosk). 'path' - путь к программе. Скажите: 'Джарвис, открой <имя>'. После правки перезапустите Джарвиса (ярлык 'Джарвис' на рабочем столе).",
+  "open_verbs": "открой|открыть|запусти|запустить|включи|включить",
+  "apps": {
+    "chrome": {
+      "names": [
+        "хром",
+        "гугл хром",
+        "браузер",
+        "гугл"
+      ],
+      "path": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+      "say": "Открываю Хром"
+    },
+    "telegram": {
+      "names": [
+        "телеграм",
+        "телеграмм",
+        "телега"
+      ],
+      "path": "C:\\Users\\user\\AppData\\Roaming\\Telegram Desktop\\Telegram.exe",
+      "say": "Открываю Телеграм"
+    },
+    "code": {
+      "names": [
+        "код",
+        "вс код",
+        "визуал студио код",
+        "редактор кода",
+        "вэс код"
+      ],
+      "path": "C:\\Users\\user\\AppData\\Local\\Programs\\Microsoft VS Code\\Code.exe",
+      "say": "Открываю Визуал Студио Код"
+    },
+    "steam": {
+      "names": [
+        "стим",
+        "steam",
+        "стив",
+        "стимм",
+        "с тим",
+        "с тем",
+        "с тин"
+      ],
+      "path": "C:\\Program Files (x86)\\Steam\\steam.exe",
+      "say": "Открываю Стим"
+    },
+    "discord": {
+      "names": [
+        "дискорд",
+        "дис корд",
+        "диск орт",
+        "диск корд",
+        "дискот"
+      ],
+      "path": "C:\\Users\\user\\AppData\\Local\\Discord\\Update.exe",
+      "args": [
+        "--processStart",
+        "Discord.exe"
+      ],
+      "say": "Открываю Дискорд"
+    },
+    "explorer": {
+      "names": [
+        "проводник",
+        "файлы",
+        "мой компьютер",
+        "эксплорер"
+      ],
+      "path": "explorer.exe",
+      "say": "Открываю проводник"
+    },
+    "desktop": {
+      "names": [
+        "рабочий стол",
+        "папку ирина",
+        "папку джарвис"
+      ],
+      "path": "C:\\Users\\user\\Desktop\\Irene",
+      "say": "Открываю папку"
+    },
+    "edge": {
+      "names": [
+        "эдж",
+        "едж",
+        "майкрософт эдж"
+      ],
+      "path": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+      "say": "Открываю Эдж"
+    },
+    "word": {
+      "names": [
+        "ворд",
+        "word"
+      ],
+      "path": "C:\\Program Files\\Microsoft Office\\root\\Office16\\WINWORD.EXE",
+      "say": "Открываю Ворд"
+    },
+    "excel": {
+      "names": [
+        "эксель",
+        "ексель",
+        "excel"
+      ],
+      "path": "C:\\Program Files\\Microsoft Office\\root\\Office16\\EXCEL.EXE",
+      "say": "Открываю Эксель"
+    },
+    "powerpoint": {
+      "names": [
+        "пауэр поинт",
+        "повер поинт",
+        "презентацию",
+        "презентации"
+      ],
+      "path": "C:\\Program Files\\Microsoft Office\\root\\Office16\\POWERPNT.EXE",
+      "say": "Открываю Пауэр Поинт"
+    },
+    "potplayer": {
+      "names": [
+        "плеер",
+        "потплеер",
+        "пот плеер",
+        "видео плеер"
+      ],
+      "path": "C:\\Program Files (x86)\\DAUM\\PotPlayer\\PotPlayerMini.exe",
+      "say": "Открываю плеер"
+    },
+    "aimp": {
+      "names": [
+        "аимп",
+        "музыку",
+        "музыка",
+        "музыкальный плеер"
+      ],
+      "path": "C:\\Program Files\\AIMP\\AIMP.exe",
+      "say": "Открываю музыку"
+    },
+    "tlauncher": {
+      "names": [
+        "майнкрафт",
+        "тилаунчер",
+        "т лаунчер"
+      ],
+      "path": "C:\\Users\\user\\AppData\\Roaming\\.minecraft\\TLauncher.exe",
+      "say": "Открываю Майнкрафт"
+    },
+    "roblox": {
+      "names": [
+        "роблокс",
+        "роблох"
+      ],
+      "path": "C:\\Users\\user\\AppData\\Roaming\\Microsoft\\Windows\\Start Menu\\Programs\\Roblox\\Roblox Player.lnk",
+      "say": "Открываю Роблокс"
+    },
+    "radmin": {
+      "names": [
+        "радмин",
+        "радмин впн"
+      ],
+      "path": "C:\\Program Files (x86)\\Radmin VPN\\RvRvpnGui.exe",
+      "say": "Открываю Радмин"
+    },
+    "grok": {
+      "names": [
+        "грок",
+        "игрок бот",
+        "игрок",
+        "грок бот",
+        "чат бот",
+        "бота"
+      ],
+      "path": "C:\\Users\\user\\AppData\\Local\\Programs\\Grok Bot\\Grok Bot.exe",
+      "say": "Открываю Грок бот"
+    },
+    "calculator": {
+      "names": [
+        "калькулятор"
+      ],
+      "path": "calc.exe",
+      "say": "Открываю калькулятор"
+    },
+    "notepad": {
+      "names": [
+        "блокнот"
+      ],
+      "path": "notepad.exe",
+      "say": "Открываю блокнот"
+    },
+    "taskmgr": {
+      "names": [
+        "диспетчер задач",
+        "диспетчер"
+      ],
+      "path": "taskmgr.exe",
+      "say": "Открываю диспетчер задач"
+    },
+    "terminal": {
+      "names": [
+        "терминал",
+        "командную строку",
+        "консоль",
+        "повершел"
+      ],
+      "path": "powershell.exe",
+      "say": "Открываю терминал"
+    }
+  },
+  "sites": {
+    "youtube": {
+      "names": [
+        "ютуб",
+        "youtube",
+        "ютюб"
+      ],
+      "url": "https://www.youtube.com",
+      "say": "Открываю Ютуб"
+    },
+    "gmail": {
+      "names": [
+        "почту",
+        "почта",
+        "гмейл",
+        "джимейл"
+      ],
+      "url": "https://mail.google.com",
+      "say": "Открываю почту"
+    },
+    "gemini": {
+      "names": [
+        "джемини",
+        "гемини"
+      ],
+      "url": "https://gemini.google.com",
+      "say": "Открываю Джемини"
+    },
+    "google": {
+      "names": [
+        "поиск"
+      ],
+      "url": "https://www.google.com",
+      "say": "Открываю поиск"
+    }
+  },
+  "work_set": {
+    "_help": "Команда 'Джарвис, пора работать' открывает все программы из списка apps/sites ниже (ключи из разделов выше).",
+    "phrases": "пора работать|начать работу|рабочий режим|давай работать|за работу",
+    "apps": [
+      "code",
+      "chrome",
+      "telegram"
+    ],
+    "sites": [
+      "gemini"
+    ],
+    "say": "Пора работать! Запускаю рабочие программы."
+  },
+  "greeting": {
+    "_help": "Приветствие при запуске Джарвиса (при входе в Windows). Можно использовать {part} = Доброе утро / Добрый день / Добрый вечер / Доброй ночи.",
+    "enabled": true,
+    "text": "Здравствуйте, Сэр! Добро пожаловать. Что будем делать сегодня?"
+  }
+}

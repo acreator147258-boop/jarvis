@@ -1,0 +1,9 @@
+{
+  "v": "5.1",
+  "voiceAssNames": "джарвис|джарвиса|джарвису|джарвисом|джарвисе|джервис|джарвес|жарвис|джарвиз|ярвис|джарви|jarvis",
+  "ttsEngineId": "sapi",
+  "playWavEngineId": "sounddevice",
+  "logPolicy": "all",
+  "mpcIsUse": false,
+  "isOnline": true
+}

@@ -1,0 +1,8 @@
+{
+    "changeLatin": "process",
+    "changeNumbers": "process",
+    "changeSymbols": "#$%&*+-/<=>@~[\\]_`{|}№",
+    "deleteUnknownSymbols": true,
+    "keepSymbols": ",.?!;:() ",
+    "v": "0.2"
+}

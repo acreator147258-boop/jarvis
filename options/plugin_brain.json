@@ -1,0 +1,22 @@
+{
+    "provider": "openrouter",
+    "base_url": "https://openrouter.ai/api/v1",
+    "model": "google/gemini-2.5-flash-lite",
+    "fallback_models": [
+        "google/gemini-3.1-flash-lite"
+    ],
+    "api_key_file": "options\\openrouter_key.txt",
+    "enabled": true,
+    "filler_after_sec": 2.0,
+    "filler_text": "Сейчас подумаю",
+    "history_turns": 6,
+    "keep_alive": "10m",
+    "num_predict": 200,
+    "ollama_exe": "D:\\Ollama\\ollama.exe",
+    "ollama_base_url": "http://127.0.0.1:11434",
+    "system_prompt": "Ты — Джарвис, мужской голосовой ассистент Амира. Всегда говори о себе в мужском роде (понял, готов, сделал, не расслышал). Отвечай по-русски, кратко: 1-3 предложения, без markdown, без списков, без эмодзи и без символов форматирования. Обращайся к Амиру на «вы» или по имени. Вопросы распознаются из речи и могут быть искажены: понимай по смыслу; «питон» почти всегда означает язык программирования Python (Амир учит Python и готовится к поступлению в университет).",
+    "temperature": 0.4,
+    "timeout_sec": 20,
+    "unavailable_text": "Не могу связаться с облачным мозгом. Проверьте интернет.",
+    "v": "2.0"
+}
